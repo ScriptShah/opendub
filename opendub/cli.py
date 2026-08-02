@@ -33,8 +33,8 @@ def main(argv: list[str] | None = None) -> int:
 
     from opendub.audio import extract_audio, mux
     from opendub.timing import mixdown, plan
-    from opendub.translate import translate
     from opendub.transcribe import transcribe
+    from opendub.translate import translate
     from opendub.tts import cut_reference, synthesize
 
     with tempfile.TemporaryDirectory(prefix="opendub-") as td:
