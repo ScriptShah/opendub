@@ -13,7 +13,7 @@ def _ffmpeg() -> str:
 
 
 def _run(args: list[str]) -> None:
-    result = subprocess.run(args, capture_output=True, text=True)
+    result = subprocess.run(args, capture_output=True, text=True, check=False)
     if result.returncode != 0:
         raise RuntimeError(f"ffmpeg failed:\n{result.stderr[-2000:]}")
 
@@ -47,6 +47,6 @@ def _has_video(path: Path) -> bool:
     result = subprocess.run(
         [ffprobe, "-v", "error", "-select_streams", "v", "-show_entries",
          "stream=codec_type", "-of", "csv=p=0", str(path)],
-        capture_output=True, text=True,
+        capture_output=True, text=True, check=False,
     )
     return "video" in result.stdout
