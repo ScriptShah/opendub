@@ -1,6 +1,7 @@
 """Speech-to-text with timestamps via faster-whisper."""
 
 from dataclasses import dataclass, field
+from itertools import pairwise
 from pathlib import Path
 
 
@@ -42,7 +43,6 @@ def transcribe(
 def normalize(segments: list[Segment]) -> list[Segment]:
     """Sort and clamp so segments are monotonic and never overlap."""
     segments = sorted(segments, key=lambda s: s.start)
-    for prev, cur in zip(segments, segments[1:]):
-        if cur.start < prev.end:
-            prev.end = cur.start
+    for prev, cur in pairwise(segments):
+        prev.end = min(prev.end, cur.start)
     return [s for s in segments if s.end > s.start]
