@@ -17,6 +17,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="source language; auto-detected if omitted")
     p.add_argument("--model", default="small", help="whisper model size (default: small)")
     p.add_argument("-o", "--output", default=None, help="output path (default: <input>.<to>.<ext>)")
+    p.add_argument("--separate", action="store_true",
+                   help="keep music/SFX under the dub via Demucs (needs: pip install opendub[separate])")
     return p
 
 
@@ -44,6 +46,13 @@ def main(argv: list[str] | None = None) -> int:
         wav = extract_audio(inp, tmp / "source.wav")
         total = len(AudioSegment.from_file(wav)) / 1000
 
+        background = None
+        if args.separate:
+            print("      separating vocals from background (demucs)...")
+            from opendub.separate import separate
+
+            wav, background = separate(wav, tmp / "stems")
+
         print(f"[2/5] transcribing (whisper {args.model})...")
         segments, detected = transcribe(wav, model_size=args.model, lang=args.src)
         if not segments:
@@ -65,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
         overflows = sum(p.overflow for p in placements)
         if overflows:
             print(f"      warning: {overflows} segment(s) exceed 1.3x stretch and may sound fast")
-        dubbed = mixdown(placements, clips, total, tmp / "dubbed.wav")
+        dubbed = mixdown(placements, clips, total, tmp / "dubbed.wav", background=background)
         mux(inp, dubbed, out)
 
     print(f"done: {out}")
