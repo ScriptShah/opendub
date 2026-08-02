@@ -18,6 +18,6 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       # ponytail: heavy ML deps (torch, TTS) skipped in CI; tests that need them self-skip
-      - run: pip install pytest ruff pydub
+      - run: pip install pytest ruff pydub && pip install -e . --no-deps
       - run: ruff check .
       - run: pytest -q
